@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpacePost - Auto Space Content Generator</title>
+    <link rel="stylesheet" href="style.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Orbitron:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Animated Background -->
+        <div class="stars-bg"></div>
+        <div class="nebula-gradient"></div>
+
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <span class="logo-icon">🚀</span>
+                <span class="logo-text">SpacePost</span>
+            </div>
+            <p class="tagline">Auto-generate stunning Instagram posts from trending space content</p>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Controls -->
+            <div class="controls-section">
+                <button id="fetchBtn" class="primary-btn">
+                    <span class="btn-icon">🌌</span>
+                    <span>Fetch Trending Content</span>
+                </button>
+                <div class="source-filters">
+                    <label class="filter-chip active" data-source="apod">
+                        <input type="checkbox" checked> 🌌 NASA APOD
+                    </label>
+                    <label class="filter-chip active" data-source="news">
+                        <input type="checkbox" checked> 📰 Space News
+                    </label>
+                    <label class="filter-chip" data-source="mars">
+                        <input type="checkbox"> 🔴 Mars Rover
+                    </label>
+                    <label class="filter-chip active" data-source="reddit">
+                        <input type="checkbox" checked> 🤖 Reddit r/space
+                    </label>
+                    <label class="filter-chip" data-source="spacex">
+                        <input type="checkbox"> 🚀 SpaceX
+                    </label>
+                    <label class="filter-chip" data-source="twitter">
+                        <input type="checkbox"> 🐦 Twitter/X
+                    </label>
+                    <label class="filter-chip" data-source="jwst">
+                        <input type="checkbox"> 🔭 James Webb
+                    </label>
+                    <label class="filter-chip" data-source="esa">
+                        <input type="checkbox"> 🇪🇺 ESA
+                    </label>
+                </div>
+            </div>
+
+            <!-- Loading State -->
+            <div id="loadingState" class="loading-state hidden">
+                <div class="loader"></div>
+                <p>Fetching cosmic content...</p>
+            </div>
+
+            <!-- Content Grid -->
+            <div id="contentGrid" class="content-grid">
+                <!-- Cards will be populated here -->
+            </div>
+        </main>
+
+        <!-- Post Preview Modal -->
+        <div id="postModal" class="modal hidden">
+            <div class="modal-overlay"></div>
+            <div class="modal-content">
+                <button class="modal-close" id="closeModal">&times;</button>
+
+                <div class="modal-grid">
+                    <!-- Post Preview -->
+                    <div class="post-preview-section">
+                        <h3>Instagram Post Preview</h3>
+                        <div class="post-canvas-wrapper">
+                            <canvas id="postCanvas" width="1080" height="1080"></canvas>
+                        </div>
+                        <div class="post-actions">
+                            <button id="downloadBtn" class="action-btn primary">
+                                <span>📥</span> Download
+                            </button>
+                            <button id="aiBtn" class="action-btn ai-magic" onclick="generateAIImage()">
+                                <span>✨</span> Gemini Art
+                            </button>
+                            <button id="regenerateBtn" class="action-btn secondary">
+                                <span>🎨</span> Style
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Caption Section -->
+                    <div class="caption-section">
+                        <h3>Caption & Hashtags</h3>
+                        <div class="caption-box">
+                            <textarea id="captionText" readonly></textarea>
+                            <button id="copyCaption" class="copy-btn">
+                                <span>📋</span> Copy Caption
+                            </button>
+                        </div>
+
+                        <div class="quick-post">
+                            <h4>Quick Post Steps:</h4>
+                            <ol>
+                                <li>Download the image above</li>
+                                <li>Copy the caption</li>
+                                <li>Open Instagram app</li>
+                                <li>Create new post & paste!</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
