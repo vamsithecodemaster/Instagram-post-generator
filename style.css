@@ -402,6 +402,19 @@ body {
     }
 }
 
+/* Gemini Text Button */
+.action-btn.gemini-text {
+    background: linear-gradient(135deg, #00d2ff 0%, #3a7bd5 100%);
+    color: white;
+    border: none;
+    box-shadow: 0 4px 15px rgba(0, 210, 255, 0.3);
+}
+
+.action-btn.gemini-text:hover {
+    box-shadow: 0 4px 20px rgba(0, 210, 255, 0.5);
+    transform: scale(1.05);
+}
+
 .card-content {
     padding: var(--space-md);
 }

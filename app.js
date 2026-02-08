@@ -8,7 +8,7 @@
 // ============================================
 
 const CONFIG = {
-    NASA_API_KEY: '2d75qyPzePhfts3nyk8aLAmO5ixogdpIowPS0lEt',
+    NASA_API_KEY: 'AIzaSyCvq4PWbTx7Tt3RQkEbVDZbEP3tqWAJdOw',
     SPACEFLIGHT_NEWS_API: 'https://api.spaceflightnewsapi.net/v4',
     NASA_APOD_API: 'https://api.nasa.gov/planetary/apod',
     NASA_MARS_API: 'https://api.nasa.gov/mars-photos/api/v1/rovers/curiosity/latest_photos',
@@ -62,6 +62,7 @@ const elements = {
     downloadBtn: document.getElementById('downloadBtn'),
     regenerateBtn: document.getElementById('regenerateBtn'),
     aiBtn: document.getElementById('aiBtn'),
+    geminiTextBtn: document.getElementById('geminiTextBtn'),
     captionText: document.getElementById('captionText'),
     copyCaption: document.getElementById('copyCaption')
 };
@@ -388,6 +389,91 @@ async function fetchTwitter() {
     return allTweets;
 }
 
+// Generate professional Title and Caption using Gemini
+async function generateGeminiText() {
+    console.log('Gemini Text generation started');
+
+    if (!CONFIG.GEMINI_API_KEY) {
+        alert('Please add your Google Gemini API Key to CONFIG.GEMINI_API_KEY! 🔑');
+        return;
+    }
+
+    if (!currentItem) {
+        alert('No content selected!');
+        return;
+    }
+
+    const textButton = document.getElementById('geminiTextBtn');
+    showToast('✍️ Gemini is writing your post...');
+
+    if (textButton) {
+        textButton.disabled = true;
+        textButton.innerHTML = '<span>⏳</span> Writing...';
+    }
+
+    try {
+        const promptText = `
+        Create an Instagram-ready title and caption for this space news:
+        Topic: "${currentItem.title}"
+        Details: "${currentItem.description}"
+        
+        Requirements:
+        1. TITLE: A punchy, all-caps, hook title (max 12 words).
+        2. CAPTION: A detailed, informative 3-paragraph explanation (like spaceman.in style).
+        3. SOURCE: Mention the source: ${currentItem.sourceLabel}.
+        4. CTA: Add "Follow @vamsithecodemaster for more space updates!"
+        5. HASHTAGS: Add 10 relevant space/science hashtags.
+        
+        Format your response exactly as:
+        TITLE: [The Title]
+        CAPTION: [The Caption]
+        `;
+
+        const modelId = 'gemini-2.5-flash-lite'; // Confirmed available model in 2026
+        const url = `https://generativelanguage.googleapis.com/v1/models/${modelId}:generateContent?key=${CONFIG.GEMINI_API_KEY}`;
+
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                contents: [{ parts: [{ text: promptText }] }]
+            })
+        });
+
+        if (!response.ok) throw new Error('Gemini Text API Error');
+
+        const data = await response.json();
+        const fullText = data.candidates[0].content.parts[0].text;
+
+        // Parse Title and Caption
+        const titleMatch = fullText.match(/TITLE:\s*(.*)/i);
+        const captionMatch = fullText.match(/CAPTION:\s*([\s\S]*)/i);
+
+        if (titleMatch && titleMatch[1]) {
+            currentItem.title = titleMatch[1].toUpperCase();
+        }
+
+        if (captionMatch && captionMatch[1]) {
+            currentItem.geminiCaption = captionMatch[1].trim();
+            elements.captionText.value = currentItem.geminiCaption;
+        }
+
+        // Regenerate the post with the new title
+        await generatePost();
+
+        showToast('✍️ Gemini Text Applied! ✨');
+
+    } catch (error) {
+        console.error('Gemini Text error:', error);
+        showToast('Text generation failed. Proceeding with defaults. 😕');
+    } finally {
+        if (textButton) {
+            textButton.disabled = false;
+            textButton.innerHTML = '<span>✍️</span> Gemini Text';
+        }
+    }
+}
+
 // Generate new image using STRICTLY Gemini Nano Banana (Google Gemini AI)
 async function generateAIImage() {
     console.log('Gemini Nano Banana Art generation started');
@@ -416,9 +502,9 @@ async function generateAIImage() {
         const baseTitle = currentItem.title.replace(/[^a-zA-Z0-9\s]/g, '').substring(0, 150);
         const promptText = `Generate a cinematic, hyper-realistic space photograph for: ${baseTitle}. Style: NASA professional, 8k resolution, cosmic lighting, breathtaking detail.`;
 
-        // Call Gemini REST API for Image Generation (Imagen 3 / Nano Banana)
-        const modelId = 'gemini-3-pro-image-preview';
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${CONFIG.GEMINI_API_KEY}`;
+        // Call Gemini REST API for Image Generation
+        const modelId = 'gemini-2.5-flash-lite';
+        const url = `https://generativelanguage.googleapis.com/v1/models/${modelId}:generateContent?key=${CONFIG.GEMINI_API_KEY}`;
 
         const response = await fetch(url, {
             method: 'POST',
@@ -634,17 +720,18 @@ async function generatePost() {
         ctx.fill();
     }
 
-    // Draw title
+    // Draw title (Dynamic styling based on spaceman.in)
     ctx.fillStyle = '#ffffff';
-    ctx.textAlign = 'center';
-    ctx.font = 'bold 48px Inter, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.font = '900 68px Inter, sans-serif';
 
-    const title = currentItem.title;
-    const maxWidth = 900;
-    const titleY = 750;
+    const titleText = currentItem.title.toUpperCase();
+    const maxWidth = 960;
+    const titleX = 60;
+    const titleY = 780;
 
     // Word wrap title
-    const words = title.split(' ');
+    const words = titleText.split(' ');
     let lines = [];
     let currentLine = '';
 
@@ -660,27 +747,58 @@ async function generatePost() {
     });
     lines.push(currentLine.trim());
 
-    // Draw title lines (max 2)
-    lines = lines.slice(0, 2);
-    lines.forEach((line, i) => {
-        ctx.fillText(line, 540, titleY + (i * 60));
+    // Highlight the last word or specific terms
+    lines.slice(0, 3).forEach((line, i) => {
+        const lineY = titleY + (i * 85);
+
+        // Draw Shadow for readability
+        ctx.shadowColor = 'rgba(0,0,0,0.5)';
+        ctx.shadowBlur = 10;
+        ctx.shadowOffsetY = 5;
+
+        // Custom color logic: highlight the last word of the title in cyan
+        if (i === lines.length - 1 || (lines.length > 3 && i === 2)) {
+            const wordsInLine = line.split(' ');
+            let currentX = titleX;
+
+            wordsInLine.forEach((word, index) => {
+                const isLastWord = index === wordsInLine.length - 1;
+                ctx.fillStyle = isLastWord ? '#00e5ff' : '#ffffff';
+                ctx.fillText(word + ' ', currentX, lineY);
+                currentX += ctx.measureText(word + ' ').width;
+            });
+        } else {
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(line, titleX, lineY);
+        }
     });
 
-    // Draw source badge
-    const sourceY = titleY + (lines.length * 60) + 50;
-    ctx.font = '600 28px Inter, sans-serif';
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
-    ctx.fillText(`📡 ${currentItem.sourceLabel}`, 540, sourceY);
+    // Reset shadow
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
 
-    // Draw date
+    // Draw source and date (Left-aligned to match title)
+    const sourceY = titleY + (lines.length * 85) + 20;
+    ctx.textAlign = 'left';
+    ctx.font = '600 32px Inter, sans-serif';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+    ctx.fillText(`${currentItem.sourceLabel}`, titleX, sourceY);
+
     ctx.font = '400 24px Inter, sans-serif';
     ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
-    ctx.fillText(formatDisplayDate(currentItem.date), 540, sourceY + 45);
+    ctx.fillText(formatDisplayDate(currentItem.date), titleX, sourceY + 45);
 
-    // Draw watermark
-    ctx.font = '500 20px Orbitron, sans-serif';
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
-    ctx.fillText('🚀 SpacePost', 540, 1050);
+    // Draw professional Watermark (Bottom Left style)
+    ctx.font = '900 40px Inter, sans-serif';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
+    ctx.fillText('🚀 vamsithecodemaster', titleX, 1040);
+
+    // Simple Astronaut Icon (Bottom Left, like the logo in photo)
+    ctx.beginPath();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+    ctx.arc(titleX + 20, 1030, 15, 0, Math.PI * 2);
+    ctx.stroke();
 }
 
 function generateCaption() {
@@ -895,7 +1013,8 @@ document.addEventListener('keydown', (e) => {
 // Show empty state initially
 renderContentGrid([]);
 
-// Expose generateAIImage to window so onclick can access it
+// Expose functions to window so onclick can access them
 window.generateAIImage = generateAIImage;
+window.generateGeminiText = generateGeminiText;
 
 console.log('🚀 SpacePost initialized!');
